@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+    <h2>{{ mode }} member</h2>
+    <form method="post" class="card">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label>
+            First name
+            <input name="first_name" maxlength="45" value="{{ user.first_name or '' }}" required>
+        </label>
+        <label>
+            Last name
+            <input name="last_name" maxlength="45" value="{{ user.last_name or '' }}" required>
+        </label>
+        <label>
+            Email
+            <input name="email" type="email" maxlength="250" value="{{ user.email or '' }}" required>
+        </label>
+        <button>Save member</button>
+        <a href="{{ url_for('users') }}">Cancel</a>
+    </form>
+{% endblock %}

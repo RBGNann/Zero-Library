@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block content %}
+    <h2>Library catalog</h2>
+    <form method="get" class="search">
+        <input name="q" value="{{ q }}" placeholder="Search title, author or genre">
+        <select name="media">
+            <option value="all">All media</option>
+            <option value="Book" {{ 'selected' if media == 'Book' }}>Books</option>
+            <option value="CD" {{ 'selected' if media == 'CD' }}>CDs</option>
+        </select>
+        <label class="check">
+            <input type="checkbox" name="available" value="1" {{ 'checked' if available == '1' }}>
+            Available only
+        </label>
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <button>Search</button>
+    </form>
+    <p>{{ items|length }} results</p>
+    <table>
+        <thead>
+            <tr>
+                {% for key, label in [('id','ID'),('title','Title'),('author','Author / Artist'),('genre','Genre')] %}
+                    <th><a href="{{ url_for('index',sort=key,q=q,media=media,available=available) }}">{{ label }}</a></th>
+                {% endfor %}
+                <th>Type</th>
+                <th>Availability</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for i in items %}
+                <tr>
+                    <td>{{ i.item_id }}</td>
+                    <td>{{ i.title }}</td>
+                    <td>{{ i.author_name }}</td>
+                    <td>{{ i.genre }}</td>
+                    <td><span class="media-type"><img class="media-icon" src="{{ url_for('static', filename='book.png' if i.media_type == 'Book' else 'cd.png') }}" alt="">{{ i.media_type }}</span></td>
+                    <td><span class="status {{ 'available' if i.available else 'unavailable' }}">{{ 'Available' if i.available else 'Checked out' }}</span></td>
+                    <td class="actions">
+                        {% if i.available %}
+                            <form method="post" action="{{ url_for('create_checkout') }}">
+                                <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                                <input type="hidden" name="media_type" value="{{ i.media_type }}">
+                                <input type="hidden" name="item_id" value="{{ i.item_id }}">
+                                <button>
+                                    Checkout
+                                </button>
+                            </form>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7">No items found.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

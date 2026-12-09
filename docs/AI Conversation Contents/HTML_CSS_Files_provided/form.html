@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ mode }} user</h2>
+<form method="post" class="card">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label>Full name
+    <input name="full_name" value="{{ user.full_name or '' }}" maxlength="100" required>
+  </label>
+  <label>Email
+    <input name="email" type="email" value="{{ user.email or '' }}" maxlength="120" required>
+  </label>
+  <label>Role
+    <select name="role">
+      {% for r in ROLES %}
+        <option value="{{ r }}" {{ 'selected' if user.role == r }}>{{ r|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label class="check">
+    <input type="checkbox" name="is_active" {{ 'checked' if user.is_active }}> Active
+  </label>
+  <button>{{ 'Save changes' if mode == 'Edit' else 'Add user' }}</button>
+  <a href="{{ url_for('index') }}">Cancel</a>
+</form>
+{% endblock %}

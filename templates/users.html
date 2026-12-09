@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+    <h2>My account</h2>
+    {% if user %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Member ID</th>
+                    <th>First name</th>
+                    <th>Last name</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.first_name }}</td>
+                    <td>{{ user.last_name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td class="actions">
+                        <a class="btn" href="{{ url_for('edit', user_id=user.id) }}">
+                            Edit
+                        </a>
+                        <form method="post" action="{{ url_for('delete', user_id=user.id) }}" onsubmit="return confirm('Delete this member account?')">
+                            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+                            <button class="danger">
+                                Delete
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p>Accounts with checkout history cannot be deleted.</p>
+        <form method="post" action="{{ url_for('signout') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <button>Sign out</button>
+        </form>
+    {% else %}
+        <form class="card" method="post" action="{{ url_for('select_user') }}">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <label>
+                Email
+                <input name="email" type="email" maxlength="250" required>
+            </label>
+            <button>Sign in</button>
+            <a href="{{ url_for('create') }}">Register new member</a>
+        </form>
+        <p>Sample account: member51@example.com. Email-only sign-in is for this classroom simulation and is not secure authentication.</p>
+    {% endif %}
+{% endblock %}

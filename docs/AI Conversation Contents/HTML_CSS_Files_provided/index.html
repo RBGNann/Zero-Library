@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get" class="search">
+  <input name="q" value="{{ q }}" placeholder="Search name or email">
+  <input type="hidden" name="sort" value="{{ sort }}">
+  <button>Search</button>
+</form>
+<table>
+  <thead><tr>
+    <th><a href="?sort=user_id&q={{ q }}">ID</a></th>
+    <th><a href="?sort=name&q={{ q }}">Name</a></th>
+    <th><a href="?sort=email&q={{ q }}">Email</a></th>
+    <th><a href="?sort=role&q={{ q }}">Role</a></th>
+    <th>Status</th>
+    <th><a href="?sort=created&q={{ q }}">Created</a></th>
+    <th>Actions</th>
+  </tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.user_id }}</td><td>{{ u.full_name }}</td><td>{{ u.email }}</td>
+      <td>{{ u.role }}</td>
+      <td>{{ 'Active' if u.is_active else 'Inactive' }}</td>
+      <td>{{ u.created_at.strftime('%Y-%m-%d') }}</td>
+      <td class="actions">
+        <a class="btn" href="{{ url_for('edit', user_id=u.user_id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete', user_id=u.user_id) }}"
+              onsubmit="return confirm('Remove this user?')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7">No users found.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
